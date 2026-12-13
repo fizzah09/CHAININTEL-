@@ -1,6 +1,7 @@
 *
 !.gitignore
 !index.html
+!script.html
 !README.md
 !team/
 !team/*.jpg
