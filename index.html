@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainIntel story</title>
+<meta name="claude:search" content="ChainIntel final year project presentation. A painted mountain path with six stops opens full-screen slides: a dialogue story of the problem, the solution, literature review and architecture, risk engine and model scores, a Gantt progress chart and the team. Green poster theme with a 3D transaction graph.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ChainIntel app colours (navy, blue, risk tiers) on a dark stage for projection; a live transaction network sits behind everything. */
+:root{color-scheme:light;--navy:#0B1F3A;--bg:#F1F5F9;--card:#FFFFFF;--ln:#E2E8F0;--tx:#0F172A;--mu:#5B6B82;--pri:#1769E0;--prid:#124FB5;--pril:#E8F0FD;--low:#16A34A;--mod:#F59E0B;--crit:#DC2626;--grad:linear-gradient(100deg,#124FB5,#1769E0)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+#net{position:fixed;inset:0;width:100%;height:100%;opacity:.8;pointer-events:none}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--ln);border-radius:10px;cursor:pointer;padding:8px 16px;transition:transform .2s,border-color .2s,box-shadow .2s}
+button:hover:not(:disabled){border-color:var(--pri);box-shadow:0 0 0 3px #1769e026}button:disabled{opacity:.3;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mod);outline-offset:3px}
+a{color:var(--prid);overflow-wrap:anywhere}
+
+/* home */
+#home{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(18px,4vh,44px);padding:24px 3vw}
+.hero{text-align:center}
+.uni{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--prid)}
+.hero h1{font-size:clamp(46px,8.5vw,112px);font-weight:800;line-height:1.1;letter-spacing:-.035em;display:flex;gap:18px;justify-content:center;align-items:center}
+.hero h1 svg{width:.72em;height:.72em;filter:drop-shadow(0 0 18px #1769e033)}
+.hero h1{color:var(--navy)}.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:-18px}
+.hero p{color:var(--mu);font-size:clamp(14px,1.8vw,19px)}.hero .tag{margin-top:6px;color:var(--prid);font-weight:600}
+#stops{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;width:min(1240px,100%);margin:0 auto;position:relative}
+#stops::before{content:"";position:absolute;left:4%;right:4%;top:50%;height:3px;background:repeating-linear-gradient(90deg,var(--pri) 0 14px,transparent 14px 24px);animation:flow 1s linear infinite}
+@keyframes flow{to{background-position:24px 0}}
+#stops li{position:relative;display:flex;animation:rise .7s ease both;animation-delay:calc(var(--i)*.1s)}
+#stops li:nth-child(odd){transform:translateY(-14px)}#stops li:nth-child(even){transform:translateY(14px)}
+#stops button{flex:1;border-radius:12px;background:var(--card);box-shadow:0 1px 2px #0f172a0a,0 10px 28px #0f172a0f;padding:18px 12px;text-align:center}
+#stops button:hover{transform:translateY(-8px);box-shadow:0 18px 40px #1769e026}
+#stops svg{display:block;width:54px;height:54px;margin:0 auto 10px;padding:13px;border-radius:16px;background:var(--grad);stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#stops b{display:block;font-size:14.5px;line-height:1.35}#stops small{display:block;color:var(--mu);font-size:12px;margin-top:6px}
+
+/* slides */
+#deck{position:fixed;inset:0;display:flex;flex-direction:column}
+#deck[hidden],#home[hidden]{display:none}
+#prog{position:absolute;left:0;top:0;height:4px;background:#8DB8F5;transition:width .5s;z-index:2}
+header,footer{display:flex;align-items:center;gap:12px;padding:14px 4vw;flex:none;z-index:1}
+header{background:var(--navy);color:#fff}header span{color:#C9D6EA!important}header i{color:#C9D6EA!important}header button{background:transparent;border-color:#1B3560}
+header b{font-weight:800}header span{color:var(--mu);font-size:12px;letter-spacing:.14em;text-transform:uppercase}header i{margin-left:auto;font-style:normal;color:var(--mu);font-variant-numeric:tabular-nums}
+#slide{flex:1;min-height:0;overflow:auto;padding:0 5vw;display:flex;flex-direction:column}
+#slide>div{margin:auto 0;width:100%;max-width:1280px;align-self:center;padding:8px 0;animation:enter .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateX(50px) scale(.98)}}
+footer{justify-content:center}footer .dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;flex:1}
+.dot{width:9px;height:9px;padding:0;border:0;background:#CBD5E1;border-radius:9px}.dot[aria-current=step]{width:30px;background:var(--grad)}
+.eye{display:inline-block;color:var(--prid);font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border:1px solid var(--ln);background:var(--pril);border-radius:999px;padding:3px 14px}
+h2{font-size:clamp(28px,3.7vw,52px);line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:12px 0 20px;text-wrap:balance}
+h2 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.two+.grid,.grid+.arch{margin-top:16px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px #0f172a0a,0 10px 28px #0f172a0f}
+.grid>.card{border-top:3px solid var(--pri);transition:transform .25s,box-shadow .25s}.grid>.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px #1769e01f}
+.card h3{font-size:16px;color:var(--prid)}.card p,.card li{color:var(--mu);font-size:13.5px}.card ul{padding-left:18px}
+.lead{color:var(--mu);font-size:17px;margin-bottom:14px}.lead b{color:var(--crit)}
+.num{font-size:40px;font-weight:800;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.r{animation:rise .6s ease both;animation-delay:calc(var(--d,0)*.18s)}
+@keyframes rise{from{opacity:0;translate:0 22px}}
+.art{display:block;width:100%;max-height:36vh;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:14px;box-shadow:0 10px 28px #0f172a0f;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{translate:0 -10px}}
+.ic{display:block;width:52px;height:52px;background:var(--pril);border-radius:10px;padding:11px;margin-bottom:10px;fill:none;stroke:var(--pri);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.arch{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.arch .card{flex:1 1 140px;text-align:center}.arch .ic{margin:0 auto 6px;width:46px;height:46px;padding:10px}
+canvas#cv{width:100%;height:100%;touch-action:none;cursor:grab}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.col{display:flex;flex-direction:column;gap:8px}.col>small{color:var(--prid);font-weight:700;border-bottom:2px solid var(--pri);padding-bottom:4px}
+.node{text-align:left;border-radius:14px;font-size:13px;font-weight:600;flex:1;padding:8px 12px;background:var(--card)}
+.node span{font-weight:400;color:var(--mu)}.node i{display:block;font-style:normal;color:var(--prid);font-size:12px;font-weight:500}
+.node[aria-pressed=true]{background:var(--pril);border-color:var(--pri);box-shadow:0 0 24px #1769e033}
+.cite{margin-top:14px;font-size:14px;min-height:5.5em}
+ol.refs{list-style:none;columns:2;column-gap:28px}
+.refs li{break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--ln);font-size:12px;line-height:1.5}.refs li b{color:var(--prid)}.refs em{display:block;color:var(--mu);font-style:normal}
+.wide{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--ln)}th{color:var(--mu);font-size:12px}
+tr.us,td.us{background:var(--pril);font-weight:700;color:var(--prid)}
+.bars div{display:grid;grid-template-columns:190px 1fr 46px;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+.bars i{display:block;height:11px;border-radius:6px;background:var(--grad);transform-origin:left;animation:grow .9s ease both}
+@keyframes grow{from{transform:scaleX(0)}}
+label{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);cursor:pointer;font-size:14.5px}
+label em{margin-left:auto;font-style:normal;color:var(--prid)}input{accent-color:var(--pri);width:17px;height:17px}
+.center{text-align:center}
+.gap{margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}.stats .card{border-top:3px solid var(--pri)}.stats p{font-size:14.5px}
+@media(max-width:700px){.stats{grid-template-columns:1fr}}
+.sdgs{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:14px;margin-top:14px}
+.sdgs>b{align-self:center;font-size:17px;color:var(--navy);line-height:1.3;padding-right:14px;border-right:2px solid var(--ln)}.sdgs small{display:block;font-weight:500;color:var(--mu);font-size:12px}
+.sdgs>div{display:flex;align-items:center;gap:12px;color:#fff;border-radius:10px;padding:10px 18px}
+.sdgs span{font-size:34px;font-weight:800;line-height:1}.sdgs p{font-size:12px;font-weight:700;text-transform:uppercase;line-height:1.35;text-align:left}
+.sdgi{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gauge{--p:0;--c:var(--low);width:190px;height:190px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:radial-gradient(closest-side,#fff 78%,transparent 79%),conic-gradient(var(--c) calc(var(--p)*1%),#E2E8F0 0)}
+.big{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.gantt{min-width:820px;font-size:13px}
+.gr{display:grid;grid-template-columns:240px 1fr 140px;border-bottom:1px solid var(--ln);align-items:center}
+.gr>div{padding:8px}
+.gt{position:relative;display:grid;grid-template-columns:repeat(12,1fr);align-self:stretch;align-items:center;padding:0!important}
+.gt span{text-align:center;color:var(--mu)}
+.gbar{grid-row:1;height:16px;border-radius:8px;margin:0 2px;transform-origin:left;animation:grow 1s ease both;box-shadow:0 0 14px #1769e033}
+.gt::after{content:"";position:absolute;top:0;bottom:-1px;left:28.5%;border-left:2px dashed var(--mod)}
+.chip{border-radius:20px;padding:2px 11px;font-weight:600;font-size:12px}
+.done{background:#DCFCE7;color:#166534}.prog{background:#FEF3C7;color:#92400E}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center}
+.photo{width:clamp(72px,8vw,108px);aspect-ratio:1;border-radius:50%;margin:0 auto 8px;background:linear-gradient(var(--pril),var(--pril)) padding-box,var(--grad) border-box;border:4px solid transparent;display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--prid);position:relative;overflow:hidden;box-shadow:0 0 28px #1769e033}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.team ul{text-align:left}
+@media(max-width:1000px){#stops{grid-template-columns:repeat(3,1fr)}#stops::before{display:none}#stops li:nth-child(n){transform:none}#home{justify-content:flex-start}}
+@media(max-width:900px){.two,.flow{grid-template-columns:1fr}.cast figure:not(.on){display:none}.team{grid-template-columns:1fr 1fr}ol.refs{columns:1}.graph{height:280px}}
+@media(max-width:560px){#stops{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* slide 2: full-screen film */
+.cine header,.cine footer{position:absolute;left:0;right:0;z-index:3}.cine header{top:0}.cine footer{bottom:0;padding:6px 4vw;background:transparent}.cine .dot:not([aria-current]){background:#64748B}
+.cine #slide{padding:0;overflow:hidden}.cine #slide>div{margin:0;max-width:none;height:100%;padding:0}
+.film{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#F8FAFC,#E2E8F0 60%,#CBD5E1);color:var(--tx)}
+.film #cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.film:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 160px 30px #47556933;transition:box-shadow .8s}
+.film.alarm:before{box-shadow:inset 0 0 200px 50px #dc262666}
+.film.alarm{animation:shake .5s ease}
+.title{position:absolute;z-index:2;left:4vw;top:84px;pointer-events:none}.title .eye{background:var(--pril);color:var(--prid)}.title h2{font-size:clamp(20px,2.6vw,34px);color:var(--navy);margin:0}.title h2 em{color:var(--pri);-webkit-text-fill-color:var(--pri);background:none}.title span{font-size:12px;color:var(--mu)}
+.when{position:absolute;z-index:2;right:4vw;top:82px;text-align:right;pointer-events:none}.when b{display:block;font-size:clamp(40px,6vw,76px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:var(--navy)}.when small{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--pri)}
+.alarm .when b{color:var(--crit)}
+.cast{position:absolute;z-index:2;inset:auto 2vw 92px;height:0;pointer-events:none}
+.cast figure{position:absolute;bottom:0;width:clamp(90px,11vw,160px);margin:0;text-align:center;opacity:.38;transform:scale(.82);transform-origin:bottom;transition:.5s;filter:grayscale(.5)}
+.cast figure.on{opacity:1;transform:scale(1.12);filter:drop-shadow(0 0 22px #4C93FF99)}
+.cast figure[data-k=B]{left:0}.cast figure[data-k=S]{left:clamp(92px,11vw,165px)}.cast figure[data-k=X]{right:0}.cast figure[data-k=X].on{filter:drop-shadow(0 0 26px #DC2626)}
+.cast svg{width:100%;height:auto}.cast figcaption{font-size:11px;color:var(--mu);line-height:1.3}.cast figcaption b{display:block;font-size:13px;color:var(--navy)}
+.cast .on svg{animation:bob 1.6s ease-in-out infinite}.cast .on .mouth{animation:talk .32s ease-in-out infinite alternate;transform-origin:50px 54px}
+.hood{fill:#64748B;transition:fill .5s}.alarm .hood{fill:#DC2626}
+#bubble{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:96px;width:min(640px,52vw);text-align:center;pointer-events:none}
+#bubble p{background:#fff;border:1px solid var(--ln);border-bottom:3px solid var(--pri);box-shadow:0 10px 28px #0f172a1a;border-radius:12px;padding:14px 22px;font-size:clamp(16px,1.9vw,24px);line-height:1.45;font-weight:600}
+#bubble small{display:block;font-size:12px;color:var(--pri);font-weight:800;text-transform:uppercase;letter-spacing:.24em}
+#bubble i{font-style:normal;animation:word .4s ease both}
+.alarm #bubble p{border-bottom-color:#DC2626}.alarm #bubble small{color:var(--crit)}
+.beats{position:absolute;z-index:4;left:4vw;right:4vw;bottom:52px;display:flex;gap:8px}
+.beats button{flex:1;border:0;border-top:3px solid #94A3B8;background:none;padding:5px 2px;font:600 11px Inter,system-ui;color:var(--mu);cursor:pointer}
+.beats button.on{border-color:var(--pri);color:var(--navy)}
+.beats #voice,.beats #play,.beats #full{flex:none;border:1px solid #94A3B8;border-radius:8px;background:#fff;color:var(--pri);padding:5px 14px}
+@keyframes word{from{opacity:0;filter:blur(6px)}}
+@keyframes bob{50%{translate:0 -6px}}
+@keyframes talk{to{transform:scaleY(3)}}
+@keyframes shake{20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
+@media(max-width:900px){.title span,.when small{display:none}.title{top:56px;right:30vw}#bubble{width:92vw;bottom:230px}.beats button[data-i]{font-size:0}}
+</style>
+</head>
+<body>
+<canvas id="net" aria-hidden="true"></canvas>
+<div id="home">
+  <div class="hero">
+    <p class="uni">NED University of Engineering and Technology · CS&amp;IT · Group CS-23074</p>
+    <h1><svg viewBox="0 0 28 28" fill="none" stroke="#0B1F3A" stroke-width="2.4" aria-hidden="true"><rect x="2" y="2" width="15" height="15"/><rect x="11" y="11" width="15" height="15" stroke="#1769E0"/></svg>Chain<span>Intel</span></h1>
+    <p>Blockchain Address &amp; Wallet Monitoring System</p>
+    <p class="tag">Transparent Insights · Safer Transactions · Smarter Decisions</p>
+  </div>
+  <ol id="stops"></ol>
+  
+</div>
+<div id="deck" hidden>
+  <div id="prog"></div>
+  <header><b>ChainIntel</b><span id="sec"></span><i id="count"></i><button id="map">Journey map</button></header>
+  <main id="slide"></main>
+  <footer><button id="prev" aria-label="Previous slide">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="Next slide">›</button></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- story script: [speaker, text, graph scene] ---------- */
+const WHO={S:["Sana","Compliance analyst","#1769E0"],B:["Bilal","Compliance manager","#1B3560"],C:["ChainIntel","The platform","#16A34A"]};
+const PROBLEM=[
+ ["N","Karachi, Monday 9:10 a.m. A remittance desk at a bank. The people and the bank are fictional; the problem is real.",0],
+ ["B","Sana, one of our customers has moved crypto and I have to sign off his remittance by noon. Is he clean?",0],
+ ["S","I can see his wallet. On Friday he sent 2 ETH to 0x7f3…a91c.",1],
+ ["B","And who is that?",1],
+ ["S","That is the problem. The chain shows an address. It never shows a person.",1],
+ ["S","Now look. Within half an hour that address split the money into seven more wallets.",2],
+ ["B","Can't we buy Chainalysis or Elliptic?",2],
+ ["S","Over USD 50,000 a year, and our customer's data would leave the bank.",2],
+ ["B","Even if a tool says “high risk”, the regulator will ask us why.",2],
+ ["S","And all we would have is a number. No transaction, no list, no proof.",2],
+ ["X","What neither of them knew: 0x7f3…a91c was on a sanctions list.",3]];
+const SOLUTION=[
+ ["N","Same desk, 9:25 a.m. Sana pastes the address into ChainIntel.",1],
+ ["C","History fetched. Graph built. Sanctions lists checked. Risk score 75, Critical: direct sanctions exposure.",3],
+ ["B","Show me why.",3],
+ ["S","Here is the transaction, the amount, the date and the list the address is on. Every point of the score has its evidence.",3],
+ ["B","And the machine learning? I can't sign a black box.",3],
+ ["S","Rules decide the score. The model is only a second opinion, and it lists its reasons.",3],
+ ["B","Hold the remittance. Open a case and keep watching that wallet.",4],
+ ["C","Wallet added to the watchlist. Assessment saved with a hash, so nobody can quietly edit it.",4],
+ ["X","11:40 a.m. The decision is made, and the bank can defend it.",4]];
+
+/* ---------- references (checked 13 Dec 2026) ---------- */
+const REFS=[
+ ["Financial Action Task Force (2021). Updated guidance for a risk-based approach: Virtual assets and virtual asset service providers.","Sanctions screening, evidence and audit trail"],
+ ["Chainalysis (2024). The 2024 crypto crime report.","Scale of the problem, including Tornado Cash and Euler on Ethereum"],
+ ["Foley, S., Karlsen, J. R., & Putniņš, T. J. (2019). Sex, drugs, and bitcoin. Review of Financial Studies, 32(5), 1798–1853.","Scale of illegal activity on Bitcoin","10.1093/rfs/hhz015"],
+ ["Ding, Z., Shi, J., Li, Q., & Cao, J. (2024). Effective illicit account detection on large cryptocurrency multigraphs. CIKM, 457–466.","Transfers as a directed graph with edge attributes","10.1145/3627673.3679707"],
+ ["Liao, G., Zeng, Z., Belenkiy, M., & Hirshman, J. (2025). Transaction proximity: A graph-based approach to blockchain fraud prevention.","Most wallets are close together, so an indirect link is weak evidence","arXiv:2505.24284"],
+ ["Agarwal, A., et al. (2025). RiskSEA: A scalable graph embedding for detecting on-chain fraudulent activities on Ethereum. IEEE ICBC.","Behaviour and graph features combined into an address risk score","10.1109/ICBC64466.2025.11114462"],
+ ["Lu, J., Liao, B., Liu, Y., & Yao, K. E. (2025). ETHIAD: A novel explainable model for detecting illicit accounts on Ethereum. PLOS ONE, 20(12).","Gradient-boosted trees on account features","10.1371/journal.pone.0338366"],
+ ["Chithanuru, V., & Ramaiah, M. (2025). Proactive detection of anomalous behavior in Ethereum accounts using XAI-enabled ensemble stacking. PeerJ CS, 11.","Explainable ensemble for suspicious accounts","10.7717/peerj-cs.2630"],
+ ["Aminian, A., & Wang, Z. (2026). An explainable ensemble framework for Ethereum fraud detection using SHAP-based interpretations. IEEE ICBC.","SHAP explanations (planned in ChainIntel)","10.1109/icbc67748.2026.11575445"],
+ ["Alarab, I., Prakoonwit, S., & Nacer, M. I. (2020). Competence of graph convolutional networks for anti-money laundering in Bitcoin. ICMLT, 23–27.","Graph neural baseline, a direction for later work","10.1145/3409073.3409080"],
+ ["Wang, J., Chen, P., Yu, S., & Xuan, Q. (2021). TSGN: Transaction subgraph networks for identifying Ethereum phishing accounts. Springer CCIS.","Transaction patterns around contracts and phishing","10.1007/978-981-16-7993-3_15"],
+ ["Cheng, L., Zhu, F., Wang, Y., Liang, R., & Liu, H. (2023). Evolve path tracer: Early detection of malicious addresses in cryptocurrency.","Fund paths and early warning signs","arXiv:2301.05412"]];
+const link=d=>!d?"":d.startsWith("arXiv:")?`<a href="https://arxiv.org/abs/${d.slice(6)}" target="_blank" rel="noopener">${d}</a>`:`<a href="https://doi.org/${d}" target="_blank" rel="noopener">doi.org/${d}</a>`;
+
+/* architecture blocks: [name, what it does, reference numbers] */
+const ARCH=[
+ ["1. Data sources",[["Etherscan / Alchemy","wallet history",[4]],["OFAC, UK, EU lists","sanctions",[1]],["Abuse feeds","scam and mixer labels",[2,3]]]],
+ ["2. Data layer",[["Ingestion","source and time kept",[1]],["Label store","versioned, never overwritten",[1]],["Transaction graph","wallets and transfers",[4,12]]]],
+ ["3. Risk engine",[["Identity","who is this wallet",[1]],["Exposure","hops with decay",[5,6]],["Behaviour","laundering patterns",[6,12]],["Contract","risky contract calls",[11]]]],
+ ["4. ML + audit",[["Boosted trees","17 features",[7,8,10]],["Explanations","why this probability",[8,9]],["Hashed record","tamper evident",[1]]]],
+ ["5. React app",[["Risk screen","score and evidence",[5]],["Graph view","up to 3 hops",[4,5]],["Watchlist and reports","alerts, cases",[1]]]]];
+
+const SIGNALS=[ // text, dimension, sub-score x weight, forces Critical
+ ["Wallet itself is sanctioned","I",35,1],["Direct transfer to a sanctioned address","E",35,1],["Direct transfer with a mixer","E",25,0],["Illicit address 2 hops away","E",10,0],
+ ["Rapid pass-through","B",17.5,0],["Fan-out to many wallets","B",15,0],["Structuring under $10,000","B",10.5,0],["Used a malicious contract","C",35,0]];
+const W={I:.30,E:.30,B:.25,C:.15};
+function riskScore(on){ // mirrors m4_risk/engine/v1_weighted.py
+  let r=Math.round(SIGNALS.reduce((a,s,i)=>a+(on.has(i)?W[s[1]]*s[2]:0),0));
+  if(SIGNALS.some((s,i)=>s[3]&&on.has(i)))r=Math.max(r,75);
+  return [r,r>=75?"Critical":r>=50?"High":r>=25?"Moderate":"Low"];
+}
+console.assert(riskScore(new Set())[0]===0&&riskScore(new Set([1]))[0]===75&&riskScore(new Set([2]))[0]===8,"risk score self-check");
+
+/* [name, report value] */
+const IMPORTANCE=[["Total ETH received",.266],["Active lifespan",.214],["Unique senders",.090],["Largest amount received",.082],["ERC-20 transfers",.066],["Time between incoming",.057],["Smallest amount sent",.053],["ETH balance",.041],["Incoming transactions",.035],["Average amount received",.034]];
+
+/* Gantt: [task, first month (0 = Sep 2026), months, chip class, status] */
+const PLAN=[["Literature review & requirements",0,2,"done","Done"],["System design & architecture",0,3,"done","Done"],["Blockchain data collection",1,5,"prog","Working"],["Behavioural analytics engine",2,5,"prog","Working"],["Risk scoring model",3,5,"prog","Being evaluated"],["Dashboard & visualisation",6,4,"prog","Early version"],["Integration, testing, evaluation",7,4,"prog","Started"],["Documentation & final report",10,2,"prog","Midterm draft"]];
+
+const TEAM=[
+ ["Fizzah Abdullah","CT-DS-031","fizzah","abdullah4630020",["Risk assessment and entity intelligence modules","Wallet risk scoring engine and entity categories","Database model design"]],
+ ["Arham Munir","CT-DS-017","arham","munir4605852",["Team and supervisor coordination, feedback","Backend architecture, APIs and database communication","Frontend design and UI structure"]],
+ ["Aiman Ali","CT-DS-012","aiman","ali4602247",["Research and literature review","Blockchain analysis, AML and ML studies","Guided model choice and evaluation measures"]],
+ ["Muhammad Raheel","CT-DS-020","raheel","raheel4605093",["Blockchain data collection through public APIs","Transactions, wallet details and address labels","Documentation in the NED FYDP LaTeX template"]]];
+
+/* ---------- 3D graph ---------- */
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const ball=(i,n,r)=>{const y=1-2*(i+.5)/n,a=i*2.39996,s=Math.sqrt(1-y*y);return[r*s*Math.cos(a),r*y,r*s*Math.sin(a)]};
+// 0 customer, 1 the address he paid, 2-8 split wallets, 9+ background
+const POS=[[-.95,.05,0],[0,0,0],...Array.from({length:7},(_,i)=>[.75,.85*Math.cos(i*.9),.85*Math.sin(i*.9)]),...Array.from({length:24},(_,i)=>ball(i,24,1.35))];
+const EDGES=[[0,1],...[2,3,4,5,6,7,8].map(i=>[1,i]),...Array.from({length:24},(_,i)=>[9+i,9+Math.floor(rnd()*24)]),...[9,13,17,21].map(i=>[i,0])];
+let sc=0,yaw=.3,pitch=.2,drag=null,t0=0;
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cam={z:2.4,x:0};
+// per scene: [zoom, node the camera centres on]
+const SHOT=[[1.55,0],[1.45,1],[1.15,1],[1,1],[1.6,1],[1.1,1]];
+function draw(){
+  requestAnimationFrame(draw);
+  const cv=$("cv");if(!cv)return;
+  const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+  if(!still){t0+=.007;if(!drag)yaw=.3+Math.sin(t0*.5)*.45}
+  const[tz,focus]=SHOT[beat];cam.z+=(tz-cam.z)*(still?1:.035);
+  const R=Math.min(w,h)*.3*cam.z,pts=POS.map(([a,b,c],n)=>{if(n>1&&n<9){const g=still?1:Math.min(1,(performance.now()-born)/1400),e=g*(2-g);a*=e;b*=e;c*=e}const X=a*Math.cos(yaw)-c*Math.sin(yaw),Z=a*Math.sin(yaw)+c*Math.cos(yaw),Y=b*Math.cos(pitch)-Z*Math.sin(pitch),D=b*Math.sin(pitch)+Z*Math.cos(pitch),f=3.8/(3.8+D);return{x:w/2+X*R*f,y:h*.44+Y*R*f,f}});
+  cam.x+=(w/2-pts[focus].x-cam.x)*(still?1:.04);pts.forEach(p=>p.x+=cam.x);
+  const shown=i=>i===0||i>8||(i===1&&sc>=1)||(i>1&&sc>=2);
+  EDGES.forEach(([a,b],k)=>{if(!shown(a)||!shown(b))return;const A=pts[a],B=pts[b],main=a<9&&b<9,hot=main&&sc>=3;
+    x.strokeStyle=hot?"#DC2626":main?"#1769E0":"#7C8CA3";x.globalAlpha=main?.9:.22;x.lineWidth=main?2.5:1;x.shadowColor=x.strokeStyle;x.shadowBlur=main?14:0;x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke();
+    if(main){const u=(t0*1.4+k*.13)%1;x.globalAlpha=1;x.fillStyle=x.strokeStyle;x.beginPath();x.arc(A.x+(B.x-A.x)*u,A.y+(B.y-A.y)*u,3.5,0,7);x.fill()}});
+  pts.forEach((p,i)=>{if(!shown(i))return;
+    const col=i===0?"#1769E0":i===1&&sc>=3?"#DC2626":i<9&&i>1&&sc>=3?"#F59E0B":i<9?"#1B3560":"#94A3B8";
+    const r=(i<2?15:i<9?8:4)*p.f;x.globalAlpha=1;x.fillStyle=col;x.shadowColor=col;x.shadowBlur=i<9?24:0;x.beginPath();x.arc(p.x,p.y,r,0,7);x.fill();x.shadowBlur=0;
+    if(i===1&&sc>=3)for(const o of[0,.5]){const q=(t0*2+o)%1;x.strokeStyle="#DC2626";x.lineWidth=2;x.globalAlpha=1-q;x.beginPath();x.arc(p.x,p.y,r+q*60,0,7);x.stroke()}
+    const label=i===0?"Customer":i===1?(sc>=3?"SANCTIONED":sc?"0x7f3…a91c  ?":""):"";
+    if(label){x.globalAlpha=1;x.fillStyle="#0F172A";x.font="700 15px Inter,system-ui";x.textAlign="center";x.fillText(label,p.x,p.y-r-10)}});
+}
+
+
+/* ---------- slides ---------- */
+const d=(n,cls="")=>`class="r ${cls}" style="--d:${n}"`;
+const head=(eye,title)=>`<p class="eye r">${eye}</p><h2 ${d(1)}>${title}</h2>`;
+const face=(body,hair)=>`<svg viewBox="0 0 100 110" aria-hidden="true">${body}<circle cx="50" cy="42" r="22" fill="#F2C9A5"/>${hair}<circle cx="42" cy="43" r="2.4" fill="#0F172A"/><circle cx="58" cy="43" r="2.4" fill="#0F172A"/><ellipse class="mouth" cx="50" cy="54" rx="5" ry="1.6" fill="#8A3B2E"/></svg>`;
+const CAST={
+ B:["Bilal","Compliance manager",face('<path d="M14 110c0-28 16-42 36-42s36 14 36 42z" fill="#1B3560"/><path d="M42 69l8 14 8-14z" fill="#fff"/><path d="M50 78l-4 6 4 20 4-20z" fill="#1769E0"/>','<path d="M28 40c-2-32 46-32 44 0-6-6-8-10-10-12-10 8-24 8-34 12z" fill="#0F172A"/>')],
+ S:["Sana","Compliance analyst",face('<path d="M22 46c0-44 56-44 56 0 0 20 8 30 12 36H10c4-6 12-16 12-36z" fill="#1769E0"/><path d="M16 110c0-28 14-40 34-40s34 12 34 40z" fill="#124FB5"/>','<path d="M28 38c4-24 40-24 44 0-14-8-30-8-44 0z" fill="#1769E0"/>')],
+ X:["0x7f3…a91c","Unknown wallet",`<svg viewBox="0 0 100 110" aria-hidden="true"><path class="hood" d="M14 110c2-26 10-34 20-40-10-34 0-58 16-58s26 24 16 58c10 6 18 14 20 40z"/><ellipse cx="50" cy="44" rx="15" ry="20" fill="#0B1F3A"/><text x="50" y="52" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">?</text></svg>`]};
+const STORY=[ // [clock, speaker, line, graph stage, chapter]
+ ["9:10","B","A customer moved crypto and I must sign off his remittance by noon. Is he clean?",0,"The request"],
+ ["9:18","S","He sent 2 ETH to 0x7f3…a91c. The chain shows an address, never a person.",1,"The trail"],
+ ["9:25","S","Look! Within half an hour that address split the money into seven wallets.",2,"The split"],
+ ["10:05","B","Even if a paid tool says “high risk”, the regulator will ask why.",2,"The pressure"],
+ ["11:40","X","What nobody knew: this address was on a sanctions list.",3,"The twist"],
+ ["11:45","S","We have 15 minutes. How do we find this out, and prove it?",3,"The question"]];
+const story=(eye,title)=>()=>`<div class="film" id="stage"><canvas id="cv" data-sc="0" role="img" aria-label="3D graph of the wallets in the story"></canvas><div class="title">${head(eye,title)}<span>Karachi, Monday · a bank's remittance desk · fictional people, real problem</span></div><div class="when"><b id="clock"></b><small id="chap"></small></div><div class="cast">${Object.entries(CAST).map(([k,[n,role,svg]])=>`<figure data-k="${k}">${svg}<figcaption><b>${n}</b>${role}</figcaption></figure>`).join('')}</div><div id="bubble" aria-live="polite"></div><div class="beats">${STORY.map((b,i)=>`<button data-i="${i}">${b[4]}</button>`).join('')}<button id="voice" aria-pressed="${voice}">${voice?"🔊 Voice on":"🔇 Voice off"}</button><button id="play">▶ Play</button><button id="full">⛶ Full screen</button></div></div>`;
+const fullscreen=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
+let beat=0,born=0,timer=null,voice=true;
+const synth=window.speechSynthesis;synth?.getVoices();
+// the browser's own voices: a male one for Bilal, a female one for Sana, a slow low one for the twist
+function speak(k,text){
+  if(!synth)return;synth.cancel();if(!voice)return;
+  const u=new SpeechSynthesisUtterance(text.replace("0x7f3…a91c","this address")),en=synth.getVoices().filter(v=>v.lang.startsWith("en"));
+  const want=k==="S"?/female|zira|samantha|hazel|heera|aria|jenny|sonia/i:/\bmale\b|david|mark|ravi|george|guy|ryan|daniel/i,v=en.find(v=>want.test(v.name));
+  if(v)u.voice=v;u.pitch=k==="S"?1.15:k==="B"?.9:.7;u.rate=k==="X"?.85:1;synth.speak(u);
+}
+const halt=()=>{clearTimeout(timer);timer=null;if($("play"))$("play").textContent="▶ Play"};
+const stop=()=>{halt();synth?.cancel()};
+function scene(i){
+  beat=i;const[clock,k,text,g,chapter]=STORY[i];
+  if(g>=2&&sc<2)born=performance.now();sc=g;
+  $("clock").textContent=clock;$("chap").textContent=chapter;
+  $("stage").dataset.who=k;$("stage").classList.toggle("alarm",g>=3);
+  $("bubble").innerHTML=`<p><small>${k==="X"?"The twist":CAST[k][0]}</small>${text.split(" ").map((w,n)=>`<i style="animation-delay:${n*70}ms">${w}</i>`).join(" ")}</p>`;
+  speak(k,text);
+  document.querySelectorAll(".cast figure").forEach(f=>f.classList.toggle("on",f.dataset.k===k));
+  document.querySelectorAll(".beats [data-i]").forEach(b=>b.classList.toggle("on",+b.dataset.i<=i));
+}
+// each scene stays long enough for its line to be spoken
+const next=()=>{timer=setTimeout(()=>{scene(beat+1);if(beat===STORY.length-1)halt();else next()},2000+STORY[beat][2].length*75)};
+function play(){
+  if(timer)return stop();
+  scene(beat===STORY.length-1?0:beat);
+  $("play").textContent="❚❚ Pause";next();
+}
+// arrows walk through the story scene by scene before leaving the slide
+function step(n){
+  if($("stage")&&STORY[beat+n]){stop();scene(beat+n)}else show(cur+n);
+}
+const ICO={
+ s1:'<path d="M7 2 2.5 9.5 7 12.5l4.500-3zM2.500 11 7 17l4.500-6L7 14zM14 4h7v9M16 8h3"/><circle cx="16" cy="17" r="3"/><path d="m18.500 19.500 3 3"/>',
+ s2:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.700 3.600 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
+ s3:'<path d="M12 2 4 5v6c0 5 3.500 9 8 11 4.500-2 8-6 8-11V5zM8 15v-3M12 15V8M16 15v-5"/>',
+ s4:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 21h4"/>',
+ users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a7 7 0 0 1 4 6"/>',
+ react:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+ python:'<path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
+ db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.700 3.600 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',
+ redis:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ api:'<path d="M7 18a5 5 0 0 1 0-10 6 6 0 0 1 11.500 1.500A4.300 4.300 0 0 1 17 18zM9 13h6M12 10v6"/>',
+ sdg8:'<path d="M3 21h18M6 21v-5M11 21v-8M16 21v-6M3 11l6-6 4 3 8-6M16 2h5v5"/>',
+ sdg9:'<path d="M9 3h6v6H9zM4 14h6v6H4zM14 14h6v6h-6z"/>'};
+const cube=(x,y)=>`<path d="M${x} ${y}l20-11 20 11v22l-20 11-20-11zM${x} ${y}l20 11 20-11M${x+20} ${y+11}v22"/>`;
+const coins=(x,y)=>[0,1,2,3].map(k=>`<ellipse cx="${x}" cy="${y-k*13}" rx="34" ry="10" fill="#E8F0FD"/>`).join('');
+const ART={
+ hacker:`<circle cx="200" cy="145" r="135" fill="#F1F5F9" stroke="none"/><path d="M118 196c4-58 22-72 46-84-14-58 4-92 36-92s50 34 36 92c24 12 42 26 46 84z" fill="#1B3560"/><path d="M176 62c0-18 10-27 24-27s24 9 24 27c0 25-12 46-24 46s-24-21-24-46z" fill="#0B1F3A"/><path d="M184 66l12 6M216 66l-12 6" stroke="#8DB8F5" stroke-width="4"/><path d="M130 150h140l-10 82H140z" fill="#fff"/><path d="M118 232h164v12H118z" fill="#CBD5E1"/><circle cx="200" cy="190" r="22" fill="#E8F0FD"/><path d="M193 179v22M193 179h9a5.500 5.500 0 0 1 0 11h-9m9 0a5.500 5.500 0 0 1 0 11h-9M197 175v4M197 201v4"/>${coins(78,250)}${coins(322,250)}<path d="M318 80l34 62h-68z" fill="#FEE2E2" stroke="#DC2626"/><path d="M318 102v18M318 130v1" stroke="#DC2626"/><path d="M50 70h46v34M50 70v-18M350 190h24v-34"/><circle cx="50" cy="46" r="7" fill="#fff"/><circle cx="374" cy="150" r="7" fill="#fff"/>`,
+ solution:`<circle cx="200" cy="145" r="135" fill="#F1F5F9" stroke="none"/><rect x="66" y="56" width="268" height="168" rx="10" fill="#fff"/><path d="M40 224h320l-12 22H52z" fill="#CBD5E1"/><g fill="#E8F0FD">${cube(95,112)}${cube(180,86)}${cube(180,160)}${cube(250,108)}</g><path d="M135 114l45-14M135 134l45 30M220 100l30 16"/><path d="M322 150l44 14v34c0 30-20 48-44 58-24-10-44-28-44-58v-34z" fill="#1769E0"/><path d="M300 200l16 16 30-34" stroke="#fff" stroke-width="7"/>`};
+const pic=(n,c,alt="")=>ART[n]?`<svg class="${c}" viewBox="0 0 400 280" role="img" aria-label="${alt}" fill="none" stroke="#1769E0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${ART[n]}</svg>`:`<svg class="${c}" viewBox="0 0 24 24" ${alt?`role="img" aria-label="${alt}"`:'aria-hidden="true"'}>${ICO[n]}</svg>`;
+const cards=list=>`<div class="grid">${list.map(([t,body,ic],i)=>`<div class="card r" style="--d:${i+2}">${ic?pic(ic,"ic"):""}<h3>${t}</h3>${Array.isArray(body)?`<ul>${body.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p>${body}</p>`}</div>`).join('')}</div>`;
+const refList=(a,b)=>`<ol class="refs card" start="${a+1}">${REFS.slice(a,b).map((r,i)=>`<li><b>[${a+i+1}]</b> ${r[0]} ${link(r[2])}<em>Used for: ${r[1]}</em></li>`).join('')}</ol>`;
+const person=(t,i)=>`<div class="card r" style="--d:${i+1}"><div class="photo">${t[0].split(' ').map(w=>w[0]).join('')}<img src="team/${t[2]}.jpg" alt="${t[0]}" onerror="this.remove()"></div><h3>${t[0]}</h3><p><b>${ROLL[t[2]]}</b></p><ul>${t[4].map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+const ROLL={fizzah:"DT-23031",arham:"DT-23017",aiman:"DT-23012",raheel:"DT-23020"}; // as printed on the poster
+
+const SECTIONS=[ // [section, [speaker, minutes, slide]...]
+["The problem",[
+ ["Aiman",1,()=>`<div class="two"><div>`+head("The problem","Every transaction is public.<br><em>Nobody can say who is behind it.</em>")+`<p ${d(2,"lead")}>Ethereum wallets can be linked to fraud, scams and sanctions evasion, yet banks have no affordable, explainable way to check them.</p></div><div ${d(2)}>${pic("hacker","art","A hooded hacker with coins and a warning shield")}</div></div><div class="stats">${[["$455M+","stolen funds laundered through Tornado Cash, an Ethereum mixer sanctioned in 2022 [2]"],["$197M","lost in one flash-loan attack on Euler Finance, on Ethereum, 2023 [2]"],["$50K+","a year for a commercial analytics licence, and customer data leaves the bank"]].map((x,i)=>`<div class="card r" style="--d:${i+3}"><div class="num">${x[0]}</div><p>${x[1]}</p></div>`).join('')}</div>`],
+ ["Aiman",2,story("The story","A remittance that must be signed <em>by noon</em>")]]],
+["Our solution",[
+ ["Arham",2.5,()=>`<div class="two"><div>`+head("Our solution","Paste an address. <em>Get a score with proof.</em>")+`<p ${d(2,"lead")}>Sana pastes 0x7f3…a91c into ChainIntel. It answers <b>75, Critical</b>, and shows the transaction, the amount and the sanctions list. The bank holds the remittance and opens a case.</p></div><div ${d(3)}>${pic("solution","art","A laptop showing linked blocks with a security shield")}</div></div>`+cards([["Explainable score","0 to 100, every factor linked to its transactions."],["Sanctions screening","OFAC, UK and EU lists."],["Fund-flow graph","Up to three hops, path to the risky wallet."],["ML second opinion","Illicit probability with its reasons."],["Watchlist and alerts","Keep watching after the first check."],["Cases and reports","Exportable records for a regulator."]])],
+ ["Arham",2.5,()=>head("How it works","Collect, store, <em>score, alert</em>")+cards([["1. Collect","Wallet history and transactions from Etherscan and Alchemy.","s1"],["2. Store","Cleaned data in PostgreSQL, hot results in Redis.","s2"],["3. Score","Behaviour analysis, rule engine and ML opinion.","s3"],["4. Alert","Dashboard, graph, alerts and reports.","s4"]])+[[["users","Users","Bank teams"],["react","Frontend","React + Vite"],["python","Backend","Python + FastAPI"],["db","Database","PostgreSQL"],["redis","Cache","Redis"],["api","Data sources","Etherscan, Alchemy"]]].map(row=>`<div class="arch r" style="--d:6">${row.map(([ic,t,n])=>`<div class="card">${pic(ic,"ic")}<h3>${t}</h3><p>${n}</p></div>`).join('')}</div>`).join('')]]],
+["Research & design",[
+ ["Raheel",2,()=>head("The gap","Others give a score. <em>We show the reason.</em>")+`<div class="card wide r" style="--d:2"><table><tr><th>Feature</th><th>Chainalysis KYT</th><th>Elliptic</th><th>TRM Labs</th><th>ChainIntel</th></tr>${[["Scoring logic","Proprietary","Proprietary","Proprietary","Fully explainable"],["Institution owns the data","No","No","No","Yes"],["Model can be retrained","No","No","No","Yes"],["Open source","No","No","No","Yes"],["Evidence-linked score","No","No","No","Yes"]].map(r=>`<tr>${r.map((c,i)=>`<td${i===4?' class="us"':''}>${c}</td>`).join('')}</tr>`).join('')}</table></div><p ${d(4,"lead gap")}>Research says: graph tracing and boosted trees with explanations work well. No single self-hosted platform combines them with evidence for a bank.</p>`],
+ ["Raheel",2.5,()=>head("Literature to architecture","Every block traces back to <em>a paper</em>")+`<div class="flow r" style="--d:2">${ARCH.map(([col,list])=>`<div class="col"><small>${col}</small>${list.map(n=>`<button class="node" aria-pressed="false" data-r="${n[2]}">${n[0]}<br><span>${n[1]}</span><i>${n[2].map(r=>"["+r+"]").join(" ")}</i></button>`).join('')}</div>`).join('')}</div><div class="card cite" id="cite">Select a block to see its papers. Weights and thresholds are our own design choices.</div>`]]],
+["Engine & scores",[
+ ["Fizzah",3,()=>head("The risk engine","Switch a signal on. <em>Watch the score.</em>")+`<div class="two"><div class="card">${SIGNALS.map((x,i)=>`<label><input type="checkbox" id="s${i}" ${i===1?'checked':''}>${x[0]}<em>+${+(W[x[1]]*x[2]).toFixed(1)}</em></label>`).join('')}</div><div class="card center"><div class="gauge" id="bar"><div><div class="big" id="num"></div><b id="tier"></b></div></div><p><b>R = 0.30 Identity + 0.30 Exposure + 0.25 Behaviour + 0.15 Contract</b></p><p>Sanctions match: always at least 75. Hop weight: 100%, 50%, 25%.</p><p><b>Illicit patterns:</b> money forwarded within 30 minutes, fan-out to 3+ wallets, amounts just under $10,000, dormant wallet waking, activity spike.</p></div></div>`],
+ ["Fizzah",2,()=>head("Model scores","<em>0.985</em> ROC AUC on wallets it never saw")+`<div class="two"><div class="card wide r" style="--d:2"><table><tr><th>Metric</th><th>Logistic regression</th><th>ChainIntel GBT</th></tr>${[["ROC AUC","0.794","0.985"],["PR AUC","0.501","0.962"],["Brier score","–","0.034"],["Precision","–","94.1%"],["Recall","–","87.4%"],["F1","–","90.6%"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="us">${r[2]}</td></tr>`).join('')}</table><p>17 features, trained on 9,816 labelled Ethereum accounts, tested on 1,964. The model is a second opinion beside the rule score. The rules are not yet evaluated.</p></div><div class="card bars r" style="--d:4"><h3 style="margin-bottom:10px">What the model looks at most</h3>${IMPORTANCE.slice(0,6).map(f=>`<div><span>${f[0]}</span><span><i style="width:${f[1]/.266*100}%"></i></span><span>${f[1].toFixed(3)}</span></div>`).join('')}</div></div>`]]],
+["Progress",[
+ ["Aiman",1.5,()=>head("Work plan · Sep 2026 to Aug 2027","Where we are, <em>and what is next</em>")+`<div class="card wide r" style="--d:2"><div class="gantt"><div class="gr"><div><b>Work package</b></div><div class="gt">${["Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug"].map(m=>`<span>${m}</span>`).join('')}</div><div><b>Status</b></div></div>${PLAN.map(p=>`<div class="gr"><div>${p[0]}</div><div class="gt"><i class="gbar" style="grid-column:${p[1]+1}/span ${p[2]};background:var(--${p[3]==="done"?"low":"pri"})"></i></div><div><span class="chip ${p[3]}">${p[4]}</span></div></div>`).join('')}</div></div><p ${d(4,"gap")}><b>Next:</b> more label sources · test the rule engine · connect every screen to the API · SHAP and LIME · multi-chain.</p>`]]],
+["Thank you",[
+ ["All",0.5,()=>`<div class="center">`+head("Team · NED University, CS&amp;IT","Thank you. <em>Questions?</em>")+`</div><div class="team">${TEAM.map(person).join('')}</div><p ${d(6,"center gap")}><b>Supervisors:</b> Dr. Kashif Mehboob Khan · Dr. Mubashir Khan (co) · Farhan Raheem, Meezan Bank (industrial)</p><div class="sdgs r" style="--d:7"><b>Our impact<small>2 SDGs covered</small></b>${[[8,"Decent work and<br>economic growth","#A21942","sdg8"],[9,"Industry, innovation<br>and infrastructure","#FD6925","sdg9"]].map(([n,t,c,ic])=>`<div style="background:${c}"><span>${n}</span><p>${t}</p>${pic(ic,"sdgi")}</div>`).join('')}</div>`],
+ ["Backup",0,()=>head("Backup","References")+refList(0,12)]]]];
+console.assert(SECTIONS.flatMap(x=>x[1]).reduce((a,x)=>a+x[1],0)<=20,"talk must fit 20 minutes");
+
+/* ---------- navigation ---------- */
+const SLIDES=SECTIONS.flatMap(([name,list],s)=>list.map(([who,min,f])=>({name,who,min,f,s})));
+const first=s=>SLIDES.findIndex(x=>x.s===s);
+let cur=-1;
+function show(i){
+  cur=Math.max(-1,Math.min(SLIDES.length-1,i));
+  $("home").hidden=cur>=0;$("deck").hidden=cur<0;
+  history.replaceState(null,"",cur<0?"#map":"#slide-"+(cur+1));
+  stop();
+  if(cur<0){$("slide").innerHTML="";return}
+  const s=SLIDES[cur];
+  $("sec").textContent=s.name;$("count").textContent=`${cur+1} / ${SLIDES.length}`;
+  $("slide").innerHTML=`<div>${s.f()}</div>`;$("slide").scrollTop=0;
+  $("next").disabled=cur===SLIDES.length-1;$("prog").style.width=(cur+1)/SLIDES.length*100+"%";
+  [...$("dots").children].forEach((b,k)=>k===cur?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+  const cv=$("cv");if(cv){sc=+cv.dataset.sc;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)};
+    cv.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag.x)*.008;pitch=Math.max(-1,Math.min(1,pitch+(e.clientY-drag.y)*.008));drag={x:e.clientX,y:e.clientY}}};
+    cv.onpointerup=cv.onpointercancel=()=>drag=null}
+  $("deck").classList.toggle("cine",!!$("stage"));
+  if($("stage")){sc=0;cam.z=2.4;scene(0);$("play").onclick=play;
+    $("voice").onclick=e=>{voice=!voice;e.target.textContent=voice?"🔊 Voice on":"🔇 Voice off";e.target.setAttribute("aria-pressed",voice);if(voice)speak(STORY[beat][1],STORY[beat][2]);else synth?.cancel()};$("full").onclick=fullscreen;
+    document.querySelectorAll(".beats [data-i]").forEach(b=>b.onclick=()=>{stop();scene(+b.dataset.i)});if(!still)play()}
+  document.querySelectorAll(".node").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".node").forEach(o=>o.setAttribute("aria-pressed",o===b));
+    $("cite").innerHTML=b.dataset.r.split(",").map(n=>`<p><b>[${n}]</b> ${REFS[n-1][0]} ${link(REFS[n-1][2])}</p>`).join('')});
+  if($("num")){const up=()=>{const on=new Set(SIGNALS.map((_,i)=>i).filter(i=>$("s"+i).checked)),[r,t]=riskScore(on);
+    $("num").textContent=r;$("tier").textContent=t+" risk";$("bar").style.cssText=`--p:${r};--c:var(--${r>=75?"crit":r>=25?"mod":"low"})`};
+    SIGNALS.forEach((_,i)=>$("s"+i).onchange=up);up()}
+}
+SLIDES.forEach((s,i)=>{const b=document.createElement("button");b.className="dot";b.setAttribute("aria-label",`Slide ${i+1}: ${s.name}`);b.onclick=()=>show(i);$("dots").append(b)});
+
+const ICONS=['<path d="M12 3 2 21h20L12 3zM12 10v5M12 18h.01"/>','<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 13v1h8v-1a7 7 0 0 0-4-13z"/>','<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>','<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5zM8 12l3 3 5-6"/>','<path d="M3 3v18h18M7 8h6M9 13h7M12 18h7"/>','<path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5c0 3.500-2 7.500-9 12.500z"/>'];
+SECTIONS.forEach(([name,list],i)=>{
+  const li=document.createElement("li");
+  li.style.setProperty("--i",i);
+  li.innerHTML=`<button><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[i]}</svg><b>${name}</b></button>`;
+  li.firstChild.onclick=()=>show(first(i));$("stops").append(li)});
+/* background: a slowly turning 3D transaction network */
+const NET=Array.from({length:90},()=>[Math.random()*2-1,Math.random()*2-1,Math.random()*2-1]);
+const LINKS=NET.flatMap((a,i)=>NET.map((b,j)=>[i,j]).filter(([i,j])=>j>i&&Math.hypot(...a.map((v,k)=>v-NET[j][k]))<.55));
+let spin=0;
+(function net(){
+  const c=$("net"),x=c.getContext("2d"),w=innerWidth,h=innerHeight;
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  x.clearRect(0,0,w,h);if(!still)spin+=.0016;
+  const co=Math.cos(spin),si=Math.sin(spin),P=NET.map(([a,b,z])=>{const X=a*co-z*si,f=2.6/(2.6+a*si+z*co);return[w/2+X*w*.55*f,h/2+b*h*.6*f,f]});
+  LINKS.forEach(([i,j],k)=>{const A=P[i],B=P[j];x.strokeStyle="#1769E0";x.globalAlpha=.16*A[2];x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();
+    if(k%7===0){const u=(spin*40+k*.13)%1;x.globalAlpha=.8;x.fillStyle="#1769E0";x.fillRect(A[0]+(B[0]-A[0])*u-1.5,A[1]+(B[1]-A[1])*u-1.5,3,3)}});
+  P.forEach(([a,b,f])=>{x.globalAlpha=.3*f;x.fillStyle="#7C8CA3";x.beginPath();x.arc(a,b,2.2*f,0,7);x.fill()});
+  requestAnimationFrame(net);
+})();
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);$("map").onclick=()=>show(-1);
+addEventListener("keydown",e=>{
+  if(e.target.closest("button,input,a")&&(e.key==="Enter"||e.key===" "))return;
+  if(["ArrowRight","PageDown","Enter"," "].includes(e.key)){e.preventDefault();step(1)}
+  else if(["ArrowLeft","PageUp"].includes(e.key))step(-1);
+  else if(e.key==="f"||e.key==="F")fullscreen();
+  else if(e.key==="Escape")show(-1)});
+show(location.hash.startsWith("#slide-")?(+location.hash.slice(7)||1)-1:-1);draw();
+</script>
+</body>
+</html>
