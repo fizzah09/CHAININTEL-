@@ -148,6 +148,27 @@ label em{margin-left:auto;font-style:normal;color:var(--prid)}input{accent-color
 @keyframes talk{to{transform:scaleY(3)}}
 @keyframes shake{20%{translate:-9px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:3px 0}}
 @media(max-width:900px){.title span,.when small{display:none}.title{top:56px;right:30vw}#bubble{width:92vw;bottom:230px}.beats button[data-i]{font-size:0}}
+/* readability: larger text, more air */
+body{line-height:1.7}
+#slide>div{max-width:1360px;padding:18px 0 26px}
+h2{line-height:1.2;margin:18px 0 32px}
+.eye{font-size:13px;padding:5px 16px}
+.two{gap:56px}.grid{gap:26px}.two+.grid,.grid+.arch{margin-top:30px}
+.card{padding:24px 26px;border-radius:16px}
+.card h3{font-size:19px;line-height:1.4;margin-bottom:10px}
+.card p,.card li{font-size:16px;line-height:1.7}.card li+li{margin-top:6px}
+.lead{font-size:20px;line-height:1.7;margin-bottom:20px}.gap{margin-top:28px}
+.stats{gap:26px;margin-top:36px}.stats p{font-size:16px}
+.ic{margin-bottom:16px}.art{max-height:28vh}.arch{gap:20px}
+.flow{gap:20px}.col{gap:14px}.node{font-size:14.5px;line-height:1.55;padding:13px 15px}.node i{font-size:13px}
+.cite{margin-top:24px;font-size:16px}
+table{font-size:16px}th,td{padding:14px}th{font-size:13.5px}
+label{font-size:16.5px;padding:11px 0;gap:14px}
+.bars div{font-size:15px;margin-bottom:14px;grid-template-columns:230px 1fr 50px}
+.refs li{font-size:13.5px;line-height:1.6;padding:10px 0}ol.refs{column-gap:44px}
+.gantt{font-size:14.5px}.gr>div{padding:12px 10px}
+.team{gap:24px}.sdgs{gap:20px;margin-top:26px}
+#stops b{font-size:15.5px;padding:8px 14px}.hero p{line-height:1.7}
 </style>
 </head>
 <body>
@@ -388,6 +409,7 @@ function show(i){
   const s=SLIDES[cur];
   $("sec").textContent=s.name;$("count").textContent=`${cur+1} / ${SLIDES.length}`;
   $("slide").innerHTML=`<div>${s.f()}</div>`;$("slide").scrollTop=0;
+  fit();setTimeout(fit,400);$("slide").querySelectorAll("img").forEach(i=>i.addEventListener("load",fit));
   $("next").disabled=cur===SLIDES.length-1;$("prog").style.width=(cur+1)/SLIDES.length*100+"%";
   [...$("dots").children].forEach((b,k)=>k===cur?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
   const cv=$("cv");if(cv){sc=+cv.dataset.sc;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)};
@@ -404,6 +426,10 @@ function show(i){
     $("num").textContent=r;$("tier").textContent=t+" risk";$("bar").style.cssText=`--p:${r};--c:var(--${r>=75?"crit":r>=25?"mod":"low"})`};
     SIGNALS.forEach((_,i)=>$("s"+i).onchange=up);up()}
 }
+// dense slides shrink a little so they fit one screen when presenting; phones just scroll
+function fit(){const e=$("slide"),c=e.firstElementChild;if(!c||c.querySelector("#stage"))return;c.style.zoom=1;
+  if(innerWidth<=900)return;const h=c.offsetHeight;if(h>e.clientHeight)c.style.zoom=Math.max(.84,e.clientHeight/h)}
+addEventListener("resize",fit);
 SLIDES.forEach((s,i)=>{const b=document.createElement("button");b.className="dot";b.setAttribute("aria-label",`Slide ${i+1}: ${s.name}`);b.onclick=()=>show(i);$("dots").append(b)});
 
 const ICONS=['<path d="M12 3 2 21h20L12 3zM12 10v5M12 18h.01"/>','<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 13v1h8v-1a7 7 0 0 0-4-13z"/>','<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>','<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5zM8 12l3 3 5-6"/>','<path d="M3 3v18h18M7 8h6M9 13h7M12 18h7"/>','<path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5c0 3.500-2 7.500-9 12.500z"/>'];
